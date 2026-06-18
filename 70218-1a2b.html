@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1A2B 猜數字遊戲</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:"Microsoft JhengHei",sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#4facfe,#00f2fe);
+    overflow:hidden;
+}
+
+.bg-shape{
+    position:absolute;
+    border-radius:50%;
+    opacity:.15;
+}
+
+.s1{
+    width:300px;
+    height:300px;
+    background:white;
+    top:-100px;
+    left:-80px;
+}
+
+.s2{
+    width:250px;
+    height:250px;
+    background:white;
+    bottom:-80px;
+    right:-60px;
+}
+
+.card{
+    width:90%;
+    max-width:550px;
+    background:rgba(255,255,255,.95);
+    border-radius:25px;
+    padding:30px;
+    text-align:center;
+    box-shadow:0 15px 40px rgba(0,0,0,.2);
+    animation:show 0.6s ease;
+}
+
+@keyframes show{
+    from{
+        opacity:0;
+        transform:translateY(30px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.cover{
+    font-size:70px;
+    margin-bottom:10px;
+}
+
+h1{
+    color:#0077ff;
+    margin-bottom:10px;
+}
+
+.desc{
+    color:#555;
+    margin-bottom:20px;
+}
+
+input{
+    width:180px;
+    padding:12px;
+    border:2px solid #4facfe;
+    border-radius:12px;
+    font-size:20px;
+    text-align:center;
+    outline:none;
+}
+
+button{
+    padding:12px 20px;
+    margin:8px;
+    border:none;
+    border-radius:12px;
+    background:#0077ff;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    transform:translateY(-2px);
+    background:#005fd1;
+}
+
+.result{
+    margin-top:20px;
+    font-size:22px;
+    font-weight:bold;
+    color:#333;
+}
+
+.history{
+    margin-top:20px;
+    max-height:250px;
+    overflow-y:auto;
+    text-align:left;
+    border-top:1px solid #ddd;
+    padding-top:15px;
+}
+
+.record{
+    background:#f5f9ff;
+    padding:10px;
+    border-radius:10px;
+    margin-bottom:8px;
+}
+
+.win{
+    color:#00aa44;
+    font-size:28px;
+    margin-top:15px;
+    animation:flash 1s infinite;
+}
+
+@keyframes flash{
+    50%{
+        transform:scale(1.05);
+    }
+}
+
+.footer{
+    margin-top:15px;
+    color:#888;
+    font-size:13px;
+}
+</style>
+</head>
+<body>
+
+<div class="bg-shape s1"></div>
+<div class="bg-shape s2"></div>
+
+<div class="card">
+
+    <div class="cover">🎲</div>
+
+    <h1>1A2B 猜數字</h1>
+
+    <div class="desc">
+        系統會產生 4 位不重複數字<br>
+        猜中全部數字與位置即可獲勝！
+    </div>
+
+    <input id="guess" maxlength="4" placeholder="輸入4位數">
+
+    <br>
+
+    <button onclick="checkGuess()">猜看看</button>
+    <button onclick="restartGame()">重新開始</button>
+
+    <div class="result" id="result"></div>
+
+    <div class="history" id="history"></div>
+
+    <div class="footer">
+        🎯 A = 數字正確且位置正確<br>
+        🎯 B = 數字正確但位置錯誤
+    </div>
+
+</div>
+
+<script>
+
+let answer = generateNumber();
+let count = 0;
+
+function generateNumber(){
+
+    let nums = [];
+
+    while(nums.length < 4){
+
+        let n = Math.floor(Math.random()*10);
+
+        if(!nums.includes(n)){
+            nums.push(n);
+        }
+    }
+
+    return nums.join("");
+}
+
+function checkGuess(){
+
+    const guess = document.getElementById("guess").value;
+
+    if(!/^\d{4}$/.test(guess)){
+        alert("請輸入4位數字");
+        return;
+    }
+
+    if(new Set(guess).size !== 4){
+        alert("數字不可重複");
+        return;
+    }
+
+    count++;
+
+    let A = 0;
+    let B = 0;
+
+    for(let i=0;i<4;i++){
+
+        if(guess[i] === answer[i]){
+            A++;
+        }
+        else if(answer.includes(guess[i])){
+            B++;
+        }
+    }
+
+    const resultText = `${A}A${B}B`;
+
+    document.getElementById("result").innerHTML =
+        `第 ${count} 次猜測：${resultText}`;
+
+    const history = document.getElementById("history");
+
+    history.innerHTML =
+        `<div class="record">
+            ${count}. ${guess} ➜ ${resultText}
+        </div>` + history.innerHTML;
+
+    if(A === 4){
+
+        document.getElementById("result").innerHTML =
+        `<div class="win">
+            🎉 恭喜過關！<br>
+            答案：${answer}<br>
+            共猜了 ${count} 次
+        </div>`;
+    }
+
+    document.getElementById("guess").value = "";
+}
+
+function restartGame(){
+
+    answer = generateNumber();
+    count = 0;
+
+    document.getElementById("result").innerHTML = "";
+    document.getElementById("history").innerHTML = "";
+    document.getElementById("guess").value = "";
+
+    alert("新遊戲開始！");
+}
+
+</script>
+
+</body>
+</html>
